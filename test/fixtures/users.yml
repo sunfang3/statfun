@@ -1,0 +1,14 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# Password for all test users: Secret1*3*5*
+
+teacher:
+  email: teacher@statfun.test
+  password_digest: <%= BCrypt::Password.create("Secret1*3*5*") %>
+  name: 张老师
+  role: 1
+
+student:
+  email: student@statfun.test
+  password_digest: <%= BCrypt::Password.create("Secret1*3*5*") %>
+  name: 李同学
+  role: 0
