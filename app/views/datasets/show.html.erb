@@ -5,7 +5,7 @@
       <p class="text-sm text-gray-500 mt-1"><%= @dataset.row_count %> 行 · <%= @dataset.columns.size %> 列</p>
     </div>
     <div class="flex gap-2">
-      <%= link_to "开始分析", "#", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+      <%= link_to "开始分析", new_dataset_analysis_path(@dataset), class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
       <%= link_to "返回", datasets_path, class: "bg-gray-100 px-4 py-2 rounded-lg hover:bg-gray-200" %>
     </div>
   </div>

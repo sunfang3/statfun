@@ -1,0 +1,147 @@
+<%# Display analysis results with charts and tables %>
+<% interpretation = interpret(analysis.results) %>
+<% if interpretation.present? %>
+  <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+    <p class="text-sm text-blue-800"><%= interpretation %></p>
+  </div>
+<% end %>
+<% case analysis.analysis_type
+   when "descriptive" %>
+  <% analysis.results.each do |col, stats| %>
+    <div class="mb-6">
+      <h3 class="font-semibold mb-2"><%= col %></h3>
+      <table class="w-full text-sm border">
+        <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">样本量</td><td class="px-3 py-1"><%= stats["n"] %></td></tr>
+        <tr><td class="px-3 py-1 font-medium">均值</td><td class="px-3 py-1"><%= format_number(stats["mean"]) %></td></tr>
+        <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">中位数</td><td class="px-3 py-1"><%= format_number(stats["median"]) %></td></tr>
+        <tr><td class="px-3 py-1 font-medium">标准差</td><td class="px-3 py-1"><%= format_number(stats["std"]) %></td></tr>
+        <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">最小值</td><td class="px-3 py-1"><%= format_number(stats["min"]) %></td></tr>
+        <tr><td class="px-3 py-1 font-medium">最大值</td><td class="px-3 py-1"><%= format_number(stats["max"]) %></td></tr>
+        <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">Q1</td><td class="px-3 py-1"><%= format_number(stats["q1"]) %></td></tr>
+        <tr><td class="px-3 py-1 font-medium">Q3</td><td class="px-3 py-1"><%= format_number(stats["q3"]) %></td></tr>
+      </table>
+    </div>
+  <% end %>
+
+<% when "ttest_independent", "ttest_paired", "ttest_one_sample" %>
+  <div class="mb-4">
+    <p class="text-lg mb-2">
+      <span class="font-semibold"><%= analysis.results["test"] %></span>
+    </p>
+    <div class="mb-3">
+      <span class="px-2 py-1 rounded text-sm font-medium <%= analysis.results["significant"] ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600" %>">
+        <%= analysis.results["significant"] ? "差异显著" : "差异不显著" %>
+      </span>
+    </div>
+    <table class="w-full text-sm border mb-4">
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">t 值</td><td class="px-3 py-1"><%= format_number(analysis.results["statistic"]) %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">自由度</td><td class="px-3 py-1"><%= format_number(analysis.results["df"]) %></td></tr>
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">p 值</td><td class="px-3 py-1"><%= format_p(analysis.results["p_value"]) %></td></tr>
+      <% if analysis.results["cohens_d"] %>
+        <tr><td class="px-3 py-1 font-medium">效应量 (Cohen's d)</td><td class="px-3 py-1"><%= format_number(analysis.results["cohens_d"]) %></td></tr>
+      <% end %>
+    </table>
+  </div>
+
+<% when "chisquare" %>
+  <div class="mb-4">
+    <p class="text-lg mb-2"><span class="font-semibold"><%= analysis.results["test"] %></span></p>
+    <div class="mb-3">
+      <span class="px-2 py-1 rounded text-sm font-medium <%= analysis.results["significant"] ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600" %>">
+        <%= analysis.results["significant"] ? "存在显著关联" : "不存在显著关联" %>
+      </span>
+    </div>
+    <table class="w-full text-sm border mb-4">
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">χ²</td><td class="px-3 py-1"><%= format_number(analysis.results["statistic"]) %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">自由度</td><td class="px-3 py-1"><%= analysis.results["df"] %></td></tr>
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">p 值</td><td class="px-3 py-1"><%= format_p(analysis.results["p_value"]) %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">Cramer's V</td><td class="px-3 py-1"><%= format_number(analysis.results["cramers_v"]) %></td></tr>
+    </table>
+  </div>
+
+<% when "correlation_pearson", "correlation_spearman" %>
+  <div class="mb-4">
+    <p class="text-lg mb-2"><span class="font-semibold"><%= analysis.results["test"] %></span></p>
+    <div class="mb-3">
+      <span class="px-2 py-1 rounded text-sm font-medium <%= analysis.results["significant"] ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600" %>">
+        <%= analysis.results["significant"] ? "显著相关" : "不显著" %>
+      </span>
+      <span class="ml-2 text-sm text-gray-500">强度: <%= analysis.results["strength"] %></span>
+    </div>
+    <table class="w-full text-sm border mb-4">
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">相关系数</td><td class="px-3 py-1"><%= format_number(analysis.results["correlation"]) %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">p 值</td><td class="px-3 py-1"><%= format_p(analysis.results["p_value"]) %></td></tr>
+    </table>
+  </div>
+
+<% when "regression" %>
+  <div class="mb-4">
+    <p class="text-lg mb-2"><span class="font-semibold"><%= analysis.results["test"] %></span></p>
+    <div class="mb-3">
+      <span class="px-2 py-1 rounded text-sm font-medium <%= analysis.results["significant"] ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600" %>">
+        <%= analysis.results["significant"] ? "模型显著" : "模型不显著" %>
+      </span>
+    </div>
+    <p class="text-sm mb-2">R² = <%= format_number(analysis.results["r_squared"]) %>（调整 R² = <%= format_number(analysis.results["adj_r_squared"]) %>）</p>
+    <table class="w-full text-sm border mb-4">
+      <thead>
+        <tr class="bg-gray-50">
+          <th class="px-3 py-1 text-left">变量</th>
+          <th class="px-3 py-1 text-right">估计值</th>
+          <th class="px-3 py-1 text-right">标准误</th>
+          <th class="px-3 py-1 text-right">t 值</th>
+          <th class="px-3 py-1 text-right">p 值</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% analysis.results["coefficients"].each do |coef| %>
+          <tr>
+            <td class="px-3 py-1"><%= coef["name"] %></td>
+            <td class="px-3 py-1 text-right"><%= format_number(coef["estimate"]) %></td>
+            <td class="px-3 py-1 text-right"><%= format_number(coef["std_error"]) %></td>
+            <td class="px-3 py-1 text-right"><%= format_number(coef["t_value"]) %></td>
+            <td class="px-3 py-1 text-right"><%= format_p(coef["p_value"]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+<% when "anova" %>
+  <div class="mb-4">
+    <p class="text-lg mb-2"><span class="font-semibold"><%= analysis.results["test"] %></span></p>
+    <div class="mb-3">
+      <span class="px-2 py-1 rounded text-sm font-medium <%= analysis.results["significant"] ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600" %>">
+        <%= analysis.results["significant"] ? "组间差异显著" : "组间差异不显著" %>
+      </span>
+    </div>
+    <table class="w-full text-sm border mb-4">
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">F 值</td><td class="px-3 py-1"><%= format_number(analysis.results["statistic"]) %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">组间自由度</td><td class="px-3 py-1"><%= analysis.results["df_between"] %></td></tr>
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">组内自由度</td><td class="px-3 py-1"><%= analysis.results["df_within"] %></td></tr>
+      <tr><td class="px-3 py-1 font-medium">p 值</td><td class="px-3 py-1"><%= format_p(analysis.results["p_value"]) %></td></tr>
+      <tr class="bg-gray-50"><td class="px-3 py-1 font-medium">η²</td><td class="px-3 py-1"><%= format_number(analysis.results["eta_squared"]) %></td></tr>
+    </table>
+    <h4 class="font-medium text-sm mb-2">各组统计量</h4>
+    <table class="w-full text-sm border">
+      <thead>
+        <tr class="bg-gray-50">
+          <th class="px-3 py-1 text-left">组别</th>
+          <th class="px-3 py-1 text-right">样本量</th>
+          <th class="px-3 py-1 text-right">均值</th>
+          <th class="px-3 py-1 text-right">标准差</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% analysis.results["groups"].each do |name, stats| %>
+          <tr>
+            <td class="px-3 py-1"><%= name %></td>
+            <td class="px-3 py-1 text-right"><%= stats["n"] %></td>
+            <td class="px-3 py-1 text-right"><%= format_number(stats["mean"]) %></td>
+            <td class="px-3 py-1 text-right"><%= format_number(stats["std"]) %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>

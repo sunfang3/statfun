@@ -10,10 +10,22 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_09_230256) do
+ActiveRecord::Schema[8.1].define(version: 2026_05_09_234123) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "hstore"
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "analyses", force: :cascade do |t|
+    t.string "analysis_type", null: false
+    t.jsonb "column_selections", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.bigint "dataset_id", null: false
+    t.jsonb "results", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["dataset_id"], name: "index_analyses_on_dataset_id"
+    t.index ["user_id"], name: "index_analyses_on_user_id"
+  end
 
   create_table "datasets", force: :cascade do |t|
     t.boolean "built_in", default: false, null: false
@@ -38,5 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_09_230256) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "analyses", "datasets"
+  add_foreign_key "analyses", "users"
   add_foreign_key "datasets", "users"
 end

@@ -1,0 +1,7 @@
+<div class="w-full">
+  <h1 class="text-xl font-bold mb-4"><%= analysis_type_name(@analysis.analysis_type) %>结果</h1>
+  <%= render "results", analysis: @analysis %>
+  <div class="mt-4">
+    <%= link_to "返回数据集", dataset_path(@analysis.dataset), class: "text-blue-600 hover:underline text-sm" %>
+  </div>
+</div>

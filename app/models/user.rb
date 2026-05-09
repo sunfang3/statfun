@@ -2,6 +2,7 @@ class User < ApplicationRecord
   has_secure_password
 
   has_many :datasets, dependent: :destroy
+  has_many :analyses, dependent: :destroy
 
   enum :role, { student: 0, teacher: 1 }
 

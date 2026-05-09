@@ -1,5 +1,6 @@
 class Dataset < ApplicationRecord
   belongs_to :user
+  has_many :analyses, dependent: :destroy
 
   enum :status, { pending: 0, ready: 1, error: 2 }
 

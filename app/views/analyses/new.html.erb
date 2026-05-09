@@ -1,0 +1,85 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-4">
+    <div>
+      <h1 class="text-xl font-bold"><%= @dataset.name %></h1>
+      <p class="text-sm text-gray-500"><%= @dataset.row_count %> 行 · <%= @dataset.columns.size %> 列</p>
+    </div>
+    <%= link_to "返回数据", dataset_path(@dataset), class: "text-sm text-gray-500 hover:text-gray-700" %>
+  </div>
+
+  <div class="flex gap-6">
+    <!-- Left: Analysis selector -->
+    <div class="w-80 shrink-0">
+      <div class="border rounded-lg p-4 space-y-4" data-controller="analysis">
+        <div>
+          <label class="block text-sm font-medium mb-1">分析方法</label>
+          <select data-analysis-target="method" class="w-full px-3 py-2 border rounded-lg">
+            <option value="">选择分析方法...</option>
+            <option value="descriptive">描述统计</option>
+            <option value="ttest_independent">独立样本 t 检验</option>
+            <option value="ttest_paired">配对样本 t 检验</option>
+            <option value="ttest_one_sample">单样本 t 检验</option>
+            <option value="chisquare">卡方检验</option>
+            <option value="correlation_pearson">Pearson 相关</option>
+            <option value="correlation_spearman">Spearman 相关</option>
+            <option value="regression">线性回归</option>
+            <option value="anova">单因素 ANOVA</option>
+          </select>
+        </div>
+
+        <div data-analysis-target="columnSelector">
+          <label class="block text-sm font-medium mb-1">选择变量</label>
+          <div class="space-y-2 max-h-60 overflow-y-auto">
+            <% @dataset.columns.each do |col| %>
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" value="<%= col %>" data-analysis-target="column"
+                       data-type="<%= @dataset.column_type(col) %>">
+                <%= col %>
+                <span class="text-xs text-gray-400">(<%= @dataset.column_type(col) == "numeric" ? "数值" : "分类" %>)</span>
+              </label>
+            <% end %>
+          </div>
+        </div>
+
+        <div data-analysis-target="groupColSelector" class="hidden">
+          <label class="block text-sm font-medium mb-1">分组变量</label>
+          <select data-analysis-target="groupCol" class="w-full px-3 py-2 border rounded-lg"></select>
+        </div>
+
+        <button data-action="click->analysis#run"
+                data-analysis-target="runBtn"
+                class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 disabled:opacity-50 cursor-pointer">
+          运行分析
+        </button>
+
+        <p class="text-sm text-red-600 hidden" data-analysis-target="error"></p>
+
+        <%= hidden_field_tag :dataset_id, @dataset.id %>
+        <div id="analysis-params" data-analysis-target="params"
+             data-dataset="<%= @dataset.raw_data.to_json %>"></div>
+      </div>
+
+      <!-- History -->
+      <% if @dataset.analyses.any? %>
+        <div class="mt-4 border rounded-lg p-4">
+          <h3 class="text-sm font-medium mb-2">历史分析</h3>
+          <% @dataset.analyses.order(created_at: :desc).limit(10).each do |a| %>
+            <div class="text-sm py-1">
+              <%= link_to analysis_type_name(a.analysis_type), dataset_analysis_path(@dataset, a), class: "text-blue-600 hover:underline" %>
+              <span class="text-xs text-gray-400"><%= time_ago_in_words(a.created_at) %>前</span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <!-- Right: Results -->
+    <div class="flex-1">
+      <div id="analysis-results">
+        <div class="border rounded-lg p-8 text-center text-gray-400">
+          <p>选择分析方法和变量后，点击"运行分析"查看结果</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
