@@ -1,0 +1,53 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">我的数据</h1>
+    <%= link_to "上传数据", new_dataset_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+  </div>
+
+  <% if @datasets.empty? && @built_in_datasets.empty? %>
+    <div class="text-center py-12 text-gray-500">
+      <p class="text-lg mb-2">暂无数据</p>
+      <p>上传 CSV 或 Excel 文件开始分析</p>
+    </div>
+  <% end %>
+
+  <% if @built_in_datasets.any? %>
+    <h2 class="text-lg font-semibold mb-3 text-gray-700">示例数据集</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <% @built_in_datasets.each do |ds| %>
+        <div class="border rounded-lg p-4 hover:border-blue-300 transition">
+          <h3 class="font-medium"><%= ds.name %></h3>
+          <p class="text-sm text-gray-500 mt-1"><%= ds.row_count %> 行 · <%= ds.columns.size %> 列</p>
+          <p class="text-xs text-gray-400 mt-1">
+            <% ds.columns.first(3).each do |col| %>
+              <span class="bg-gray-100 px-1.5 py-0.5 rounded mr-1"><%= col %></span>
+            <% end %>
+            <%= ds.columns.size > 3 ? "..." : "" %>
+          </p>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if @datasets.any? %>
+    <h2 class="text-lg font-semibold mb-3 text-gray-700">我的上传</h2>
+    <div class="border rounded-lg divide-y">
+      <% @datasets.each do |ds| %>
+        <div class="flex items-center justify-between p-4 hover:bg-gray-50">
+          <div>
+            <h3 class="font-medium"><%= link_to ds.name, dataset_path(ds), class: "text-blue-600 hover:underline" %></h3>
+            <p class="text-sm text-gray-500"><%= ds.row_count %> 行 · <%= ds.columns.size %> 列 · <%= time_ago_in_words(ds.created_at) %>前</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <% if ds.pending? %>
+              <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded">处理中</span>
+            <% elsif ds.error? %>
+              <span class="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded">解析失败</span>
+            <% end %>
+            <%= button_to "删除", dataset_path(ds), method: :delete, form: { data: { turbo_confirm: "确定删除？" } }, class: "text-sm text-red-500 hover:text-red-700 cursor-pointer" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

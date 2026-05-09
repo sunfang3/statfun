@@ -1,0 +1,43 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold"><%= @dataset.name %></h1>
+      <p class="text-sm text-gray-500 mt-1"><%= @dataset.row_count %> 行 · <%= @dataset.columns.size %> 列</p>
+    </div>
+    <div class="flex gap-2">
+      <%= link_to "开始分析", "#", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+      <%= link_to "返回", datasets_path, class: "bg-gray-100 px-4 py-2 rounded-lg hover:bg-gray-200" %>
+    </div>
+  </div>
+
+  <div class="border rounded-lg overflow-auto">
+    <table class="w-full text-sm">
+      <thead>
+        <tr class="bg-gray-50 border-b">
+          <% @dataset.columns.each do |col| %>
+            <th class="px-4 py-2 text-left font-medium whitespace-nowrap">
+              <%= col %>
+              <span class="text-xs text-gray-400 ml-1">
+                (<%= @dataset.column_type(col) == "numeric" ? "数值" : "分类" %>)
+              </span>
+            </th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @dataset.preview.each do |row| %>
+          <tr class="border-b hover:bg-gray-50">
+            <% @dataset.columns.each do |col| %>
+              <td class="px-4 py-1.5 whitespace-nowrap"><%= row[col] %></td>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @dataset.row_count > 20 %>
+      <p class="text-center text-sm text-gray-400 py-2 border-t">
+        显示前 20 行，共 <%= @dataset.row_count %> 行
+      </p>
+    <% end %>
+  </div>
+</div>
