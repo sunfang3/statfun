@@ -1,6 +1,8 @@
 class DatasetsController < ApplicationController
   before_action :authenticate!
 
+  SYNC_THRESHOLD = 200.kilobytes
+
   def index
     @datasets = current_user.datasets.order(created_at: :desc)
     @built_in_datasets = Dataset.built_in.order(:name)
@@ -19,6 +21,44 @@ class DatasetsController < ApplicationController
     end
 
     @dataset = current_user.datasets.new(name: File.basename(file.original_filename, ".*"))
+
+    if large_file?(file)
+      process_async(file)
+    else
+      process_sync(file)
+    end
+  end
+
+  def show
+    @dataset = current_user.datasets.find(params[:id])
+  end
+
+  def destroy
+    @dataset = current_user.datasets.find(params[:id])
+    @dataset.destroy
+    redirect_to datasets_path, notice: "数据已删除"
+  end
+
+  private
+
+  def large_file?(file)
+    return true if file.size > SYNC_THRESHOLD
+    false
+  end
+
+  def process_async(file)
+    @dataset.status = :pending
+
+    if @dataset.save
+      staged_path = DatasetImportJob.stage_file(file)
+      DatasetImportJob.perform_later(@dataset.id, staged_path)
+      redirect_to dataset_path(@dataset), notice: "数据正在后台处理中，请稍后刷新页面"
+    else
+      redirect_to new_dataset_path, alert: @dataset.errors.full_messages.join("；")
+    end
+  end
+
+  def process_sync(file)
     result = DatasetParser.new(file).call
 
     if result.success?
@@ -38,15 +78,5 @@ class DatasetsController < ApplicationController
       flash.now[:alert] = result.error
       render :new, status: :unprocessable_entity
     end
-  end
-
-  def show
-    @dataset = current_user.datasets.find(params[:id])
-  end
-
-  def destroy
-    @dataset = current_user.datasets.find(params[:id])
-    @dataset.destroy
-    redirect_to datasets_path, notice: "数据已删除"
   end
 end

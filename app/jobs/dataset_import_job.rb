@@ -1,6 +1,15 @@
 class DatasetImportJob < ApplicationJob
   queue_as :default
 
+  def self.stage_file(uploaded_file)
+    dir = Rails.root.join("tmp", "uploads")
+    FileUtils.mkdir_p(dir)
+    ext = File.extname(uploaded_file.original_filename)
+    path = dir.join("#{SecureRandom.uuid}#{ext}")
+    FileUtils.cp(uploaded_file.tempfile.path, path)
+    path.to_s
+  end
+
   def perform(dataset_id, file_path)
     dataset = Dataset.find(dataset_id)
     file = File.open(file_path)

@@ -63,3 +63,12 @@ group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
 end
+
+group :production do
+  # Error tracking [https://github.com/getsentry/sentry-ruby]
+  gem "sentry-ruby", "~> 5.22"
+  gem "sentry-rails", "~> 5.22"
+
+  # Structured logging [https://github.com/roidrage/lograge]
+  gem "lograge", "~> 0.14"
+end
