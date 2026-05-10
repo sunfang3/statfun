@@ -8,10 +8,18 @@ class SessionsController < ApplicationController
   def create
     user = User.find_by(email: params[:email])
 
+    if user&.locked?
+      flash.now[:alert] = "邮箱或密码错误"
+      render :new, status: :unprocessable_entity
+      return
+    end
+
     if user&.authenticate(params[:password])
+      user.reset_lockout!
       sign_in(user)
       redirect_to session.delete(:return_to) || root_path, notice: "登录成功"
     else
+      user&.record_failed_attempt!
       flash.now[:alert] = "邮箱或密码错误"
       render :new, status: :unprocessable_entity
     end

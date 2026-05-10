@@ -15,4 +15,20 @@ class User < ApplicationRecord
   validates :password, length: { minimum: 6 }, if: -> { new_record? || !password.nil? }
 
   normalizes :email, with: -> { _1.strip.downcase }
+
+  LOCKOUT_DURATION = 30.minutes
+  MAX_LOGIN_ATTEMPTS = 5
+
+  def locked?
+    locked_at.present? && locked_at > LOCKOUT_DURATION.ago
+  end
+
+  def record_failed_attempt!
+    increment!(:failed_attempts)
+    update!(locked_at: Time.current) if failed_attempts >= MAX_LOGIN_ATTEMPTS
+  end
+
+  def reset_lockout!
+    update!(failed_attempts: 0, locked_at: nil)
+  end
 end
