@@ -3,6 +3,10 @@ class User < ApplicationRecord
 
   has_many :datasets, dependent: :destroy
   has_many :analyses, dependent: :destroy
+  has_many :klasses, dependent: :destroy
+  has_many :enrollments, dependent: :destroy
+  has_many :enrolled_klasses, through: :enrollments, source: :klass
+  has_many :submissions, dependent: :destroy
 
   enum :role, { student: 0, teacher: 1 }
 

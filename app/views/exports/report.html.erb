@@ -1,0 +1,6 @@
+<div class="w-full max-w-3xl mx-auto p-8">
+  <h1 class="text-2xl font-bold mb-2"><%= @analysis.dataset.name %></h1>
+  <p class="text-gray-500 mb-6"><%= analysis_type_name(@analysis.analysis_type) %></p>
+  <%= render "analyses/results", analysis: @analysis %>
+  <p class="text-xs text-gray-400 mt-8">由 StatFun 生成 · <%= l @analysis.created_at, format: :long %></p>
+</div>

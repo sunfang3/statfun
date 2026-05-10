@@ -1,0 +1,46 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold"><%= @klass.name %></h1>
+      <p class="text-sm text-gray-500 mt-1"><%= @enrollments.size %> 名学生</p>
+    </div>
+    <div class="flex gap-2">
+      <% if current_user.teacher? %>
+        <%= button_to "删除班级", klass_path(@klass), method: :delete, form: { data: { turbo_confirm: "确定删除？" } }, class: "bg-red-100 text-red-700 px-4 py-2 rounded-lg hover:bg-red-200 cursor-pointer text-sm" %>
+      <% else %>
+        <%= button_to "退出班级", enrollment_path(current_user.enrollments.find_by(klass: @klass)), method: :delete, class: "bg-red-100 text-red-700 px-4 py-2 rounded-lg hover:bg-red-200 cursor-pointer text-sm" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="flex gap-2 mb-6">
+    <%= link_to "作业", klass_assignments_path(@klass), class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 text-sm" %>
+    <% if current_user.teacher? %>
+      <%= link_to "数据概览", klass_dashboard_path(@klass), class: "border px-4 py-2 rounded-lg text-sm hover:bg-gray-50" %>
+    <% end %>
+  </div>
+
+  <% if current_user.teacher? %>
+    <div class="border rounded-lg p-4 mb-6 bg-gray-50">
+      <p class="text-sm text-gray-600 mb-2">邀请码</p>
+      <div class="flex items-center gap-2">
+        <code class="text-2xl font-bold tracking-wider bg-white px-4 py-2 rounded border"><%= @klass.invite_code %></code>
+        <button class="text-sm text-blue-600 hover:underline" onclick="navigator.clipboard.writeText('<%= @klass.invite_code %>')">复制</button>
+      </div>
+    </div>
+  <% end %>
+
+  <h2 class="text-lg font-semibold mb-3">学生名单</h2>
+  <% if @enrollments.empty? %>
+    <p class="text-gray-400">暂无学生加入</p>
+  <% else %>
+    <div class="border rounded-lg divide-y">
+      <% @enrollments.each do |enrollment| %>
+        <div class="flex items-center justify-between p-3">
+          <span class="font-medium"><%= enrollment.user.name %></span>
+          <span class="text-xs text-gray-400"><%= enrollment.user.email %></span>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

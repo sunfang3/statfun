@@ -1,0 +1,39 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold">班级</h1>
+    <% if current_user.teacher? %>
+      <%= link_to "创建班级", new_klass_path, class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+    <% end %>
+  </div>
+
+  <% if @klasses.empty? %>
+    <div class="text-center py-12 text-gray-500">
+      <p class="text-lg mb-2">暂无班级</p>
+      <% if current_user.teacher? %>
+        <p>创建你的第一个班级，邀请学生加入</p>
+      <% else %>
+        <p>输入教师提供的邀请码加入班级</p>
+      <% end %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <% @klasses.each do |klass| %>
+        <%= link_to klass_path(klass), class: "border rounded-lg p-4 hover:border-blue-300 transition block" do %>
+          <h3 class="font-semibold"><%= klass.name %></h3>
+          <p class="text-sm text-gray-500 mt-1"><%= klass.students.count %> 名学生</p>
+          <p class="text-xs text-gray-400 mt-1">创建于 <%= time_ago_in_words(klass.created_at) %>前</p>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% unless current_user.teacher? %>
+    <div class="mt-8 border rounded-lg p-4 max-w-sm">
+      <h2 class="font-medium mb-2">加入班级</h2>
+      <%= form_with url: enrollments_path, class: "flex gap-2" do |f| %>
+        <%= f.text_field :invite_code, placeholder: "输入邀请码", class: "flex-1 px-3 py-2 border rounded-lg text-sm" %>
+        <%= f.submit "加入", class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 cursor-pointer text-sm" %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

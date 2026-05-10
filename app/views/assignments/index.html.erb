@@ -1,0 +1,33 @@
+<div class="w-full">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold"><%= @klass.name %></h1>
+      <p class="text-sm text-gray-500">作业列表</p>
+    </div>
+    <% if current_user.teacher? %>
+      <%= link_to "发布作业", new_klass_assignment_path(@klass), class: "bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700" %>
+    <% end %>
+  </div>
+
+  <% if @assignments.empty? %>
+    <p class="text-gray-400">暂无作业</p>
+  <% else %>
+    <div class="space-y-3">
+      <% @assignments.each do |assignment| %>
+        <%= link_to klass_assignment_path(@klass, assignment), class: "border rounded-lg p-4 block hover:border-blue-300 transition" do %>
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-semibold"><%= assignment.title %></h3>
+              <% if assignment.due_at %>
+                <p class="text-sm text-gray-500">截止：<%= l assignment.due_at, format: :short %></p>
+              <% end %>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded <%= assignment.open? ? 'bg-green-100 text-green-700' : assignment.draft? ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-600' %>">
+              <%= assignment.draft? ? '草稿' : assignment.open? ? '进行中' : '已截止' %>
+            </span>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  <% end %>
+</div>

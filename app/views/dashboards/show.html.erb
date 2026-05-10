@@ -1,0 +1,40 @@
+<div class="w-full">
+  <h1 class="text-2xl font-bold mb-2"><%= @klass.name %></h1>
+  <p class="text-gray-500 mb-6">课程概览</p>
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+    <div class="border rounded-lg p-4 text-center">
+      <p class="text-3xl font-bold text-blue-600"><%= @total_students %></p>
+      <p class="text-sm text-gray-500">学生总数</p>
+    </div>
+    <div class="border rounded-lg p-4 text-center">
+      <p class="text-3xl font-bold text-green-600"><%= @submitted_count %></p>
+      <p class="text-sm text-gray-500">已提交</p>
+    </div>
+    <div class="border rounded-lg p-4 text-center">
+      <p class="text-3xl font-bold text-purple-600"><%= @graded_count %></p>
+      <p class="text-sm text-gray-500">已批改</p>
+    </div>
+    <div class="border rounded-lg p-4 text-center">
+      <p class="text-3xl font-bold text-orange-600"><%= @avg_grade || '—' %></p>
+      <p class="text-sm text-gray-500">平均分</p>
+    </div>
+  </div>
+
+  <div class="border rounded-lg p-4 mb-6">
+    <h2 class="font-semibold mb-3">提交进度</h2>
+    <% if @total_students > 0 %>
+      <div class="bg-gray-200 rounded-full h-4 mb-2">
+        <div class="bg-blue-600 rounded-full h-4 transition-all" style="width: <%= (@submitted_count.to_f / @total_students * 100).round %>%"></div>
+      </div>
+      <p class="text-sm text-gray-500"><%= @submitted_count %>/<%= @total_students %> 已提交（<%= (@submitted_count.to_f / @total_students * 100).round %>%）</p>
+    <% else %>
+      <p class="text-gray-400">暂无学生</p>
+    <% end %>
+  </div>
+
+  <div class="flex gap-4">
+    <%= link_to "作业列表", klass_assignments_path(@klass), class: "text-blue-600 hover:underline text-sm" %>
+    <%= link_to "返回班级", klass_path(@klass), class: "text-blue-600 hover:underline text-sm" %>
+  </div>
+</div>
