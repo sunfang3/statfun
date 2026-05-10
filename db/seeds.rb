@@ -1,7 +1,25 @@
-# Built-in sample datasets for student practice
-puts "Seeding built-in datasets..."
+# Seed demo accounts and built-in datasets for development
+puts "Seeding development data..."
 
-# Create or find system user to own built-in datasets
+# Demo teacher account
+teacher = User.find_or_create_by!(email: "teacher@statfun.local") do |u|
+  u.name = "张老师"
+  u.password = "password123"
+  u.password_confirmation = "password123"
+  u.role = :teacher
+end
+puts "  Demo teacher: teacher@statfun.local / password123"
+
+# Demo student account
+student = User.find_or_create_by!(email: "student@statfun.local") do |u|
+  u.name = "李同学"
+  u.password = "password123" 
+  u.password_confirmation = "password123"
+  u.role = :student
+end
+puts "  Demo student: student@statfun.local / password123"
+
+# System user for built-in datasets
 system_user = User.find_or_create_by!(email: "system@statfun.local") do |u|
   u.name = "System"
   u.password = SecureRandom.hex(32)

@@ -30,7 +30,10 @@ class DatasetsController < ApplicationController
   end
 
   def show
-    @dataset = current_user.datasets.find(params[:id])
+    @dataset = Dataset.find(params[:id])
+    unless @dataset.built_in? || @dataset.user == current_user
+      raise ActiveRecord::RecordNotFound
+    end
   end
 
   def destroy

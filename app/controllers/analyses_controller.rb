@@ -41,6 +41,9 @@ class AnalysesController < ApplicationController
   private
 
   def set_dataset
-    @dataset = current_user.datasets.find(params[:dataset_id])
+    @dataset = Dataset.find(params[:dataset_id])
+    unless @dataset.built_in? || @dataset.user == current_user
+      raise ActiveRecord::RecordNotFound
+    end
   end
 end
