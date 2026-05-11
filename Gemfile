@@ -23,7 +23,7 @@ gem "jbuilder"
 gem "bcrypt", "~> 3.1.7"
 
 # Spreadsheet parsing (Excel .xlsx/.xls)
-gem "roo", "~> 2.10"
+gem "roo", "~> 3.0"
 gem "csv"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
