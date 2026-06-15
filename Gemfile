@@ -66,8 +66,8 @@ end
 
 group :production do
   # Error tracking [https://github.com/getsentry/sentry-ruby]
-  gem "sentry-ruby", "~> 5.22"
-  gem "sentry-rails", "~> 5.22"
+  gem "sentry-ruby", "~> 6.6"
+  gem "sentry-rails", "~> 6.6"
 
   # Structured logging [https://github.com/roidrage/lograge]
   gem "lograge", "~> 0.14"
