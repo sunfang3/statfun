@@ -70,5 +70,5 @@ group :production do
   gem "sentry-rails", "~> 5.22"
 
   # Structured logging [https://github.com/roidrage/lograge]
-  gem "lograge", "~> 0.14"
+  gem "lograge", "~> 0.15"
 end
